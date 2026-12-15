@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>SkillForge AI</title>
+<meta name="claude:search" content="SkillForge AI is a personal freelancer toolkit. Create a passcode, build an AI-written profile, portfolio and one-page website, then draft proposals, client messages and social posts. Navy and electric blue dashboard with light and dark modes, like a freelancer business assistant.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap">
+<style>
+:root{--bg:#f4f7fe;--card:#fff;--tx:#0b1530;--mu:#5a6785;--bd:#dde4f4;--pr:#2563eb;--nv:#0b1530;--ok:#16a34a;--er:#dc2626;--radius:26px;box-sizing:border-box;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0a1228;--card:#111d42;--tx:#eef2ff;--mu:#9aa8cc;--bd:#22335f;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0a1228;--card:#111d42;--tx:#eef2ff;--mu:#9aa8cc;--bd:#22335f;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.55 'Plus Jakarta Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3,.logo{font-family:Sora,system-ui,sans-serif;margin:.2em 0;letter-spacing:-.02em}
+.soft{background:color-mix(in srgb,var(--pr) 11%,var(--card))}
+.btn{background:linear-gradient(135deg,var(--pr),color-mix(in srgb,var(--pr) 62%,#7c3aed));color:#fff;border:0;padding:12px 20px;border-radius:16px;font:600 14px 'Plus Jakarta Sans',system-ui,sans-serif;cursor:pointer;transition:transform .2s ease,box-shadow .2s ease,opacity .2s;box-shadow:0 8px 20px -10px var(--pr)}
+.btn:hover{transform:translateY(-2px);box-shadow:0 12px 26px -10px var(--pr)}
+.btn:active{transform:none}
+.btn[disabled]{opacity:.55;pointer-events:none}
+.btn.s{background:var(--card);color:var(--tx);border:1px solid var(--bd);box-shadow:none}
+.btn.s:hover{box-shadow:0 4px 12px rgba(0,0,0,.08)}
+.btn.danger{background:linear-gradient(135deg,#dc2626,#b91c1c);box-shadow:0 8px 20px -10px #dc2626}
+.btn.sm{padding:8px 14px;font-size:13px;border-radius:12px}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--pr);outline-offset:2px}
+input,textarea,select{width:100%;padding:13px 14px;border:1px solid color-mix(in srgb,var(--bd) 70%,transparent);border-radius:16px;background:color-mix(in srgb,var(--bg) 70%,var(--card));color:var(--tx);font:inherit;margin:4px 0 12px;transition:border-color .2s,box-shadow .2s}
+input:focus,textarea:focus,select:focus{border-color:var(--pr);box-shadow:0 0 0 3px color-mix(in srgb,var(--pr) 18%,transparent);outline:none}
+textarea{min-height:110px;resize:vertical}
+label{font-size:13px;font-weight:500;color:var(--mu);display:block}
+.top{display:flex;justify-content:space-between;align-items:center;padding:14px 18px 6px;max-width:960px;margin:auto}
+.logo{font-weight:800;font-size:19px}
+.logo b{color:var(--pr)}
+.nav{display:flex;gap:6px;overflow-x:auto;padding:8px 18px 12px;max-width:960px;margin:auto;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nav button{border:1px solid transparent;background:color-mix(in srgb,var(--card) 85%,transparent);color:var(--mu);padding:8px 16px;border-radius:99px;white-space:nowrap;cursor:pointer;font:500 13px 'Plus Jakarta Sans',system-ui,sans-serif;transition:all .2s;box-shadow:0 1px 3px rgba(11,21,48,.06)}
+.nav button.on{background:linear-gradient(135deg,var(--pr),color-mix(in srgb,var(--pr) 62%,#7c3aed));color:#fff;box-shadow:0 8px 18px -8px var(--pr)}
+main{max-width:960px;margin:auto;padding:6px 18px 60px}
+.view{animation:in .4s ease both}
+.card{background:color-mix(in srgb,var(--card) 88%,transparent);border:1px solid color-mix(in srgb,var(--bd) 55%,transparent);border-radius:var(--radius);padding:22px;margin-bottom:14px;backdrop-filter:blur(14px);box-shadow:0 1px 2px rgba(11,21,48,.04),0 18px 40px -18px rgba(11,21,48,.18);animation:in .45s ease both;animation-delay:calc(var(--i,0)*60ms)}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.grid .card{margin:0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.mu{color:var(--mu)}
+.big{font:800 28px Sora,system-ui,sans-serif;background:linear-gradient(135deg,var(--tx),var(--pr));-webkit-background-clip:text;background-clip:text;color:transparent}
+.tag{display:inline-block;border-radius:99px;padding:2px 10px;font-size:12px;background:color-mix(in srgb,var(--pr) 10%,transparent);color:var(--pr);border:1px solid transparent}
+.bar{height:8px;border-radius:9px;background:var(--bd);overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--pr),color-mix(in srgb,var(--pr) 55%,#7c3aed));border-radius:9px;transition:width .8s ease}
+.chat{max-height:340px;overflow:auto;margin-bottom:10px;padding:4px}
+.m{padding:9px 13px;border-radius:18px;margin:6px 0;max-width:88%;white-space:pre-wrap;animation:in .3s ease both;font-size:14px}
+.m.a{background:var(--bg);border:1px solid var(--bd)}
+.m.u{background:linear-gradient(135deg,var(--pr),color-mix(in srgb,var(--pr) 62%,#7c3aed));color:#fff;margin-left:auto}
+.sw{width:34px;height:34px;border-radius:50%;border:3px solid transparent;cursor:pointer;transition:transform .2s;padding:0;margin:0}
+.sw:hover{transform:scale(1.12)}
+.sw.on{border-color:var(--tx)}
+.pv{border:1px solid var(--bd);border-radius:22px;background:#fff;height:520px;width:100%;margin:auto;transition:width .35s ease;max-width:100%;display:block}
+.auth{max-width:420px;margin:10vh auto 0;padding:0 18px}
+.auth .logo{font-size:28px;text-align:center;margin-bottom:14px}
+.auth .card{text-align:center;padding:30px 24px}
+.toast{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--nv);color:#fff;padding:11px 18px;border-radius:14px;z-index:9;max-width:90%;animation:in .3s ease both;box-shadow:0 12px 30px -10px rgba(0,0,0,.5);font-size:14px}
+@keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+body{background:radial-gradient(900px 520px at 90% -12%,color-mix(in srgb,var(--pr) 17%,transparent),transparent),radial-gradient(700px 420px at -12% 8%,color-mix(in srgb,#7c3aed 11%,transparent),transparent),var(--bg);background-attachment:fixed}
+h1,h2,h3{font-weight:700}
+h2{font-size:24px}
+.hero{padding:28px 26px;border-radius:30px;margin-bottom:16px;background:linear-gradient(135deg,color-mix(in srgb,var(--pr) 18%,var(--card)),color-mix(in srgb,#7c3aed 10%,var(--card)));border:1px solid color-mix(in srgb,var(--bd) 55%,transparent);animation:in .5s ease both}
+/* Password field */
+.pw-wrap{position:relative;margin:4px 0 12px}
+.pw-wrap input{margin:0;padding-right:46px}
+.pw-toggle{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:transparent;border:0;cursor:pointer;color:var(--mu);padding:8px;border-radius:10px;line-height:1;font-size:16px}
+.pw-toggle:hover{color:var(--pr)}
+.pw-meter{height:6px;border-radius:9px;background:var(--bd);overflow:hidden;margin:-6px 0 12px}
+.pw-meter i{display:block;height:100%;width:0;border-radius:9px;transition:width .3s ease,background .3s ease}
+.hint{font-size:12px;color:var(--mu);margin:-6px 0 12px}
+/* Section builder */
+.sec-list{list-style:none;padding:0;margin:8px 0 0;display:flex;flex-direction:column;gap:8px}
+.sec-item{display:flex;align-items:center;gap:8px;padding:10px 12px;border:1px solid var(--bd);border-radius:16px;background:color-mix(in srgb,var(--bg) 55%,var(--card));transition:opacity .2s,transform .2s}
+.sec-item.off{opacity:.5}
+.sec-item .grip{color:var(--mu);font-size:14px;cursor:default;user-select:none}
+.sec-item .nm{flex:1;font-weight:600;font-size:14px}
+.sec-item .nm small{display:block;font-weight:400;color:var(--mu);font-size:11px}
+.sec-item button{flex:none}
+.sec-item .mv{display:flex;gap:4px}
+.tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.tab{border:1px solid var(--bd);background:var(--card);color:var(--mu);padding:7px 14px;border-radius:99px;cursor:pointer;font:500 13px 'Plus Jakarta Sans',sans-serif;transition:all .2s}
+.tab.on{background:var(--pr);border-color:var(--pr);color:#fff}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:720px){.split{grid-template-columns:1fr}}
+.off-note{font-size:12px;color:var(--mu);margin-top:8px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body><div id="app"></div><div id="t" class="toast" style="display:none" role="status"></div>
+<script>
+"use strict";
+var K="sf3";
+var D={
+  accent:"#2563eb",
+  profile:{},
+  projects:[],
+  saved:[],
+  chat:[],
+  uses:0,
+  focus:null,
+  site:{
+    order:["home","about","services","portfolio","contact"],
+    off:[],
+    font:"Georgia",
+    accent:"",
+    tagline:"",
+    showPhoto:false,
+    photo:"" /* dataURL */
+  }
+};
+var F={}, out={}, V="home", ok=false, busy="", arm=0, cur="";
+
+/* ---------- storage ---------- */
+function sv(){ try{ localStorage.setItem(K, JSON.stringify(D)); }catch(e){ toast("Storage is full. Export your data from Settings."); } }
+function load(){ try{ var raw=localStorage.getItem(K); if(raw){ var p=JSON.parse(raw); if(p&&typeof p==="object"){ D=Object.assign(D,p); if(!D.site) D.site={order:["home","about","services","portfolio","contact"],off:[],font:"Georgia",accent:"",tagline:"",showPhoto:false,photo:""}; if(!Array.isArray(D.site.order)) D.site.order=["home","about","services","portfolio","contact"]; if(!Array.isArray(D.site.off)) D.site.off=[]; } } }catch(e){} }
+load();
+
+/* ---------- utils ---------- */
+function $(i){ return document.getElementById(i); }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function toast(m){ var t=$("t"); t.textContent=m; t.style.display="block"; clearTimeout(toast.h); toast.h=setTimeout(function(){ t.style.display="none"; },3200); }
+function skin(){ var r=document.documentElement; r.style.setProperty("--pr",D.accent); if(D.theme) r.dataset.theme=D.theme; }
+function first(){ return (D.name||"there").split(" ")[0]; }
+
+/* ---------- auth (string password) ---------- */
+function pwStrength(s){
+  var n=0;
+  if(s.length>=8) n++;
+  if(s.length>=12) n++;
+  if(/[A-Z]/.test(s)&&/[a-z]/.test(s)) n++;
+  if(/\d/.test(s)) n++;
+  if(/[^A-Za-z0-9]/.test(s)) n++;
+  return Math.min(n,4);
+}
+async function hashPw(pw,salt){
+  try{
+    var b=await crypto.subtle.digest("SHA-256", new TextEncoder().encode(salt+":"+pw));
+    return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,"0");}).join("");
+  }catch(e){
+    /* fallback: simple non-crypto hash so the app still works on insecure origins */
+    var h=0; var str=salt+":"+pw;
+    for(var i=0;i<str.length;i++){ h=((h<<5)-h+str.charCodeAt(i))|0; }
+    return "fb"+Math.abs(h).toString(16);
+  }
+}
+function newSalt(){ return (Math.random().toString(36).slice(2)+Date.now().toString(36)); }
+
+/* ---------- AI ---------- */
+function ctx(){
+  var p=D.profile,l=["You are SkillForge, a warm, practical assistant for a freelancer. Write plain text with no markdown symbols. Never invent contact details, testimonials, clients or statistics. When drafting messages, write as the freelancer in the first person.","Freelancer name: "+D.name+"."];
+  [["skill","Skill"],["niche","Niche"],["exp","Years of experience"],["loc","Location"],["clients","Target clients"]].forEach(function(f){ if(p[f[0]]) l.push(f[1]+": "+p[f[0]]+"."); });
+  if(D.projects.length) l.push("Recent projects: "+D.projects.slice(-3).map(function(x){return x.t;}).join("; ")+".");
+  return l.join(" ");
+}
+function aiErr(e){ toast(e&&e.code==="rate_limited"?"Too many requests. Wait a moment and retry.":"The AI could not respond. Check your API key setup and try again."); }
+async function ai(p,cb){
+  var r=await fetch("/api/ai",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({system:ctx(),prompt:p})});
+  var j=await r.json().catch(function(){return {};});
+  if(!r.ok) throw {code:r.status===429?"rate_limited":"fail",message:j.error};
+  D.uses++; sv(); if(cb) cb(j.text); return j.text;
+}
+async function aiJson(p){
+  var t=await ai(p+"\n\nReturn only valid JSON, no code fences.");
+  try{ return JSON.parse(t.replace(/^\s*```(?:json)?\s*|\s*```\s*$/g,"").trim()); }catch(e){ throw {code:"fail"}; }
+}
+function dl(n,t){ var a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([t])); a.download=n; a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); },1000); }
+
+/* ---------- password field helpers ---------- */
+function pwField(id,label,placeholder){
+  return '<label for="'+id+'">'+label+'</label>'+
+    '<div class="pw-wrap"><input id="'+id+'" type="password" autocomplete="new-password" placeholder="'+esc(placeholder||"")+'">'+
+    '<button type="button" class="pw-toggle" data-a="pwtoggle" data-v="'+id+'" aria-label="Show password">👁</button></div>';
+}
+function meterField(id){
+  return '<div class="pw-meter" id="'+id+'_m"><i></i></div>';
+}
+
+/* ---------- auth views ---------- */
+function signupV(){
+  return '<div class="auth"><div class="logo">Skill<b>Forge</b> AI</div><div class="card">'+
+    '<h2>Create your space</h2>'+
+    '<p class="mu" style="font-size:14px">Your data stays in this browser. You will enter your password every time you come back.</p>'+
+    '<div style="text-align:left">'+
+    '<label for="an">Your name</label><input id="an" autocomplete="name" placeholder="e.g. Ada Lovelace">'+
+    pwField("pw1","Choose a password (min 8 characters)","At least 8 characters")+
+    meterField("pw1")+
+    '<div class="hint" id="pw1_h">Use letters, numbers and a symbol for a stronger password.</div>'+
+    pwField("pw2","Repeat password","Type it again")+
+    '<div class="hint" id="pw2_h"></div>'+
+    '</div>'+
+    '<button class="btn" style="width:100%" data-a="signup">Create and enter</button>'+
+    '</div></div>';
+}
+function unlockV(){
+  return '<div class="auth"><div class="logo">Skill<b>Forge</b> AI</div><div class="card">'+
+    '<h2>Welcome back, '+esc(first())+'</h2>'+
+    '<p class="mu" style="font-size:14px">Enter your password to unlock your workspace.</p>'+
+    '<div style="text-align:left">'+
+    pwField("pwU","Password","Your password")+
+    '</div>'+
+    '<button class="btn" style="width:100%" data-a="unlock">Unlock</button>'+
+    '<p class="mu" style="margin-top:14px;font-size:13px">Forgot it? Resetting erases everything saved here.</p>'+
+    '<button class="btn s" data-a="reset">'+(arm?"Tap again to erase everything":"Forgot password")+'</button>'+
+    '</div></div>';
+}
+
+/* ---------- render ---------- */
+var NAV=[["home","Home"],["profile","Profile"],["portfolio","Portfolio"],["site","Website"],["proposal","Proposals"],["message","Messages"],["polish","Polish"],["social","Social"],["finder","Clients"],["coach","Coach"],["settings","Settings"]];
+function render(){
+  var a=$("app"); skin();
+  if(!ok){
+    a.innerHTML = D.hash ? unlockV() : signupV();
+    var f0=document.querySelector(D.hash?"#pwU":"#an");
+    if(f0) f0.focus();
+    updateMeters();
+    return;
+  }
+  a.innerHTML =
+    '<div class="top"><div class="logo">Skill<b>Forge</b> AI</div><button class="btn s sm" data-a="lock">Lock</button></div>'+
+    '<nav class="nav" aria-label="Sections">'+NAV.map(function(n){ return '<button class="'+(V===n[0]?"on":"")+'" data-a="go" data-v="'+n[0]+'">'+n[1]+'</button>'; }).join("")+'</nav>'+
+    '<main><div class="view" id="v">'+view()+'</div></main>';
+  if(V==="site"){ var f=$("pvw"); if(f) f.srcdoc=siteHTML(); }
+  if(V==="coach"){ var c=$("chat"); if(c) c.scrollTop=c.scrollHeight; }
+}
+function view(){ var f={home:home,profile:prof,portfolio:port,site:site,coach:coach,settings:setg}; return f[V]?f[V]():tool(V); }
+
+/* ---------- home ---------- */
+function home(){
+  var p=D.profile, h=new Date().getHours();
+  var g=h<12?"Good morning":h<18?"Good afternoon":"Good evening";
+  var keys=["skill","niche","exp","loc","clients","headline","bio","services"];
+  var done=keys.filter(function(k){ return p[k]; }).length;
+  var pct=Math.round(done/keys.length*100);
+  var today=new Date().toDateString();
+  var fo=D.focus&&D.focus.d===today?D.focus.t:"";
+  var q=[["profile","Build my profile"],["proposal","Write a proposal"],["social","Plan a post"],["coach","Ask my coach"]];
+  return '<div class="hero"><div class="mu" style="font-size:12px;letter-spacing:.12em;text-transform:uppercase">Your studio</div>'+
+    '<h1 style="font-size:30px">'+g+', '+esc(first())+'</h1>'+
+    '<p class="mu" style="margin:0">'+(p.skill?"Let’s grow your "+esc(p.skill)+" business today.":"Start with your profile so every tool speaks in your voice.")+'</p></div>'+
+    '<div class="grid">'+
+    '<div class="card" style="--i:0"><div class="mu">Profile complete</div><div class="big">'+pct+'%</div><div class="bar"><i style="width:'+pct+'%"></i></div></div>'+
+    '<div class="card" style="--i:1"><div class="mu">Projects</div><div class="big">'+D.projects.length+'</div></div>'+
+    '<div class="card" style="--i:2"><div class="mu">Saved drafts</div><div class="big">'+D.saved.length+'</div></div>'+
+    '<div class="card" style="--i:3"><div class="mu">AI requests</div><div class="big">'+D.uses+'</div></div>'+
+    '</div>'+
+    '<div class="card soft" style="margin-top:14px"><h3>Today’s focus</h3>'+
+    '<p style="white-space:pre-wrap">'+(fo?esc(fo):'<span class="mu">Get three small actions tailored to you for today.</span>')+'</p>'+
+    '<button class="btn" data-a="focus"'+(busy==="focus"?" disabled":"")+'>'+(busy==="focus"?"Thinking…":fo?"Refresh":"Plan my day")+'</button></div>'+
+    '<div class="row">'+q.map(function(x){ return '<button class="btn s" data-a="go" data-v="'+x[0]+'">'+x[1]+'</button>'; }).join("")+'</div>';
+}
+
+/* ---------- profile ---------- */
+var PF=[["skill","Freelance skill"],["niche","Niche"],["exp","Years of experience"],["loc","Location"],["clients","Target clients"],["contact","Contact line for your site (email or WhatsApp)"]];
+function prof(){
+  var p=D.profile;
+  return head("My Profile","The more you add, the more personal every AI result becomes.")+
+    '<div class="card">'+PF.map(function(f){ return fld("p_"+f[0],f[1],p[f[0]]||""); }).join("")+
+    '<div class="row"><button class="btn" data-a="pgen"'+(busy==="pgen"?" disabled":"")+'>'+(busy==="pgen"?"Writing…":"Write with AI")+'</button>'+
+    '<button class="btn s" data-a="psave">Save</button></div></div>'+
+    (p.bio?'<div class="card">'+[["headline","Headline"],["intro","Introduction"],["bio","Biography"],["services","Services"]].map(function(f){ return fld("g_"+f[0],f[1],p[f[0]]||"","ta"); }).join("")+
+    '<button class="btn s" data-a="psave">Save edits</button></div>':"");
+}
+function readP(){
+  PF.forEach(function(f){ var e=$("p_"+f[0]); if(e) D.profile[f[0]]=e.value.trim(); });
+  ["headline","intro","bio","services"].forEach(function(k){ var e=$("g_"+k); if(e) D.profile[k]=e.value.trim(); });
+  sv();
+}
+
+/* ---------- portfolio ---------- */
+function port(){
+  return head("My Portfolio","Show the problem, what you did and the result.")+
+    '<div class="card">'+
+    fld("o_t","Project title",F.o_t||"")+
+    fld("o_c","Category",F.o_c||"")+
+    fld("o_d","What you did",F.o_d||"","ta")+
+    fld("o_r","Result (optional)",F.o_r||"")+
+    '<div class="row"><button class="btn s" data-a="pimp"'+(busy==="pimp"?" disabled":"")+'>'+(busy==="pimp"?"Improving…":"Improve with AI")+'</button>'+
+    '<button class="btn" data-a="padd">Add project</button></div></div>'+
+    '<div class="grid">'+D.projects.map(function(p,i){
+      return '<div class="card" style="--i:'+i+'"><h3>'+esc(p.t)+'</h3>'+
+        (p.c?'<span class="tag">'+esc(p.c)+'</span>':"")+
+        '<p>'+esc(p.d)+'</p>'+(p.r?'<p class="mu">'+esc(p.r)+'</p>':"")+
+        '<button class="btn s sm" data-a="pdel" data-v="'+i+'">Delete</button></div>';
+    }).join("")+'</div>';
+}
+
+/* ---------- website builder ---------- */
+var SEC={
+  home:{n:"Hero",d:"Name, headline, photo"},
+  about:{n:"About",d:"Biography"},
+  services:{n:"Services",d:"Your services"},
+  portfolio:{n:"Portfolio",d:"Selected projects"},
+  contact:{n:"Contact",d:"How to reach you"}
+};
+var FONTS=["Georgia","Trebuchet MS","Verdana","Courier New","system-ui","Arial","Tahoma"];
+var PALETTE=["#2563eb","#7c3aed","#0891b2","#16a34a","#ea580c","#db2777","#0b1530","#be123c"];
+
+function siteAccent(){ return D.site.accent || D.accent; }
+function siteHTML(){
+  var p=D.profile, s=D.site, c=siteAccent(), font=s.font||"Georgia";
+  var name=esc(D.name||"Your Name");
+  var tag=esc(s.tagline||p.headline||p.skill||"");
+  var photo=s.showPhoto&&s.photo?'<img src="'+esc(s.photo)+'" alt="Photo of '+name+'" style="width:96px;height:96px;border-radius:50%;object-fit:cover;margin:0 auto 14px;display:block;border:3px solid rgba(255,255,255,.6)">':"";
+  var B={
+    home:'<header style="padding:70px 22px;background:'+c+';color:#fff;text-align:center">'+photo+
+      '<h1 style="margin:0;font-size:2.2em">'+name+'</h1>'+
+      '<p style="margin:10px 0 0;opacity:.9">'+tag+'</p></header>',
+    about:'<section><h2>About</h2><p>'+esc(p.bio||p.intro||"Your biography appears here.")+'</p></section>',
+    services:'<section><h2>Services</h2><p>'+esc(p.services||"Your services appear here.").replace(/\n/g,"<br>")+'</p></section>',
+    portfolio:'<section><h2>Portfolio</h2>'+(D.projects.length?D.projects.map(function(x){
+        return '<div style="margin:0 0 18px"><h3 style="margin:0 0 4px">'+esc(x.t)+'</h3>'+
+          (x.c?'<div style="font-size:.85em;opacity:.7;margin-bottom:4px">'+esc(x.c)+'</div>':"")+
+          '<p style="margin:0">'+esc(x.d)+(x.r?' <i>'+esc(x.r)+'</i>':"")+'</p></div>';
+      }).join(""):"<p>Projects appear here.</p>")+'</section>',
+    contact:'<section><h2>Contact</h2><p>'+esc(p.contact||"Your contact details appear here.")+'</p></section>'
+  };
+  var order=s.order.filter(function(k){ return s.off.indexOf(k)<0; });
+  return '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">'+
+    '<meta name="viewport" content="width=device-width,initial-scale=1">'+
+    '<title>'+name+' | '+esc(p.skill||"Freelancer")+'</title>'+
+    '<meta name="description" content="'+esc((p.intro||p.bio||"").slice(0,150))+'">'+
+    '<style>'+
+    'body{margin:0;font-family:'+font+',sans-serif;color:#111;line-height:1.6}'+
+    'section{padding:32px 22px;max-width:760px;margin:auto}'+
+    'h2{color:'+c+';margin-top:0}'+
+    'footer{padding:24px 22px;text-align:center;font-size:.8em;opacity:.6;border-top:1px solid #eee}'+
+    '@media(prefers-color-scheme:dark){body{background:#0e1526;color:#e8ecf7}section{color:#e8ecf7}footer{border-color:#223}}'+
+    '</style></head><body>'+order.map(function(k){ return B[k]; }).join("")+
+    '<footer>© '+new Date().getFullYear()+' '+name+'</footer></body></html>';
+}
+
+function site(){
+  var s=D.site, c=siteAccent();
+  var tabs='<div class="tabs">'+
+    '<button class="tab'+(sTab==="build"?" on":"")+'" data-a="stab" data-v="build">Build</button>'+
+    '<button class="tab'+(sTab==="design"?" on":"")+'" data-a="stab" data-v="design">Design</button>'+
+    '<button class="tab'+(sTab==="export"?" on":"")+'" data-a="stab" data-v="export">Export</button>'+
+    '</div>';
+  var body="";
+  if(sTab==="build"){
+    body='<div class="split">'+
+      '<div class="card"><h3 style="margin-top:0">Sections</h3>'+
+      '<p class="mu" style="font-size:13px;margin-top:0">Reorder or switch sections off. Changes preview live.</p>'+
+      '<ul class="sec-list">'+s.order.map(function(k,i){
+        var off=s.off.indexOf(k)>=0;
+        return '<li class="sec-item'+(off?" off":"")+'">'+
+          '<span class="grip">⠿</span>'+
+          '<span class="nm">'+SEC[k].n+'<small>'+SEC[k].d+'</small></span>'+
+          '<div class="mv">'+
+          '<button class="btn s sm" data-a="sup" data-v="'+i+'" aria-label="Move '+SEC[k].n+' up"'+(i===0?" disabled":"")+'>↑</button>'+
+          '<button class="btn s sm" data-a="sdn" data-v="'+i+'" aria-label="Move '+SEC[k].n+' down"'+(i===s.order.length-1?" disabled":"")+'>↓</button>'+
+          '</div>'+
+          '<button class="btn s sm" data-a="stg" data-v="'+k+'">'+(off?"Show":"Hide")+'</button>'+
+          '</li>';
+      }).join("")+'</ul></div>'+
+      '<div class="card"><h3 style="margin-top:0">Content</h3>'+
+      fld("w_tag","Tagline (shown under your name)",s.tagline||"")+
+      '<label>Hero photo (optional)</label>'+
+      '<div class="row" style="margin:4px 0 12px">'+
+      '<input type="file" id="w_photo" accept="image/*" style="padding:8px">'+
+      (s.photo?'<button class="btn s sm" data-a="wphotoclr">Remove photo</button>':"")+
+      '</div>'+
+      '<p class="off-note">Photo is stored as data in your browser only. Keep it small (under ~200KB).</p>'+
+      '</div></div>';
+  } else if(sTab==="design"){
+    body='<div class="split"><div class="card"><h3 style="margin-top:0">Typography</h3>'+
+      fld("w_f","Font",s.font,"sel:"+FONTS.join("|"))+
+      '</div><div class="card"><h3 style="margin-top:0">Colour</h3>'+
+      '<p class="mu" style="font-size:13px;margin-top:0">Website accent (defaults to your app accent).</p>'+
+      '<div class="row" style="margin:6px 0 14px">'+PALETTE.map(function(x){
+        return '<button class="sw'+(c===x?" on":"")+'" style="background:'+x+'" data-a="wsacc" data-v="'+x+'" aria-label="Colour '+x+'"></button>';
+      }).join("")+'</div>'+
+      '<button class="btn s sm" data-a="wsacc" data-v="">Use app accent ('+D.accent+')</button>'+
+      '</div></div>';
+  } else {
+    body='<div class="card"><h3 style="margin-top:0">Ready to publish</h3>'+
+      '<p class="mu" style="font-size:13px;margin-top:0">Download a single HTML file you can upload to any host (Netlify, GitHub Pages, Vercel, your own server).</p>'+
+      '<div class="row">'+
+      '<button class="btn" data-a="wdl">Download website.html</button>'+
+      '<button class="btn s" data-a="wcopy">Copy HTML</button>'+
+      '<button class="btn s" data-a="wopen">Open in new tab</button>'+
+      '</div></div>';
+  }
+  return head("My Website","Build a one-page site. Everything updates live.")+tabs+body+
+    '<div class="card"><div class="row" style="justify-content:space-between;margin-bottom:10px">'+
+    '<b>Live preview</b>'+
+    '<div class="row"><button class="btn s sm" data-a="pw" data-v="360">Mobile</button>'+
+    '<button class="btn s sm" data-a="pw" data-v="900">Desktop</button></div></div>'+
+    '<iframe title="Website preview" id="pvw" class="pv" sandbox srcdoc="'+esc(siteHTML())+'"></iframe></div>';
+}
+var sTab="build";
+
+/* ---------- tools ---------- */
+var T={
+  proposal:{t:"Proposals",d:"Paste a job post and get a tailored proposal.",f:[["job","Job description or client request","","ta"],["tone","Tone","Professional","sel:Professional|Friendly|Short|Premium"]],p:function(v){ return "Write a "+v.tone.toLowerCase()+" freelance proposal replying to this request. Keep it under 200 words, mention my relevant strengths, propose a clear next step.\n\nRequest:\n"+v.job; },need:"job"},
+  message:{t:"Client Messages",d:"The right words for every client moment.",f:[["kind","Message type","First client contact","sel:First client contact|Following up|Negotiating price|Confirming a project|Asking for project details|Handling a complaint|Requesting feedback|Thanking a client"],["cn","Client name",""],["ctx","Key details","","ta"]],p:function(v){ return "Write a short, natural message. Type: "+v.kind+". Client: "+(v.cn||"unknown")+". Details: "+(v.ctx||"none")+". Sound human, warm and professional."; }},
+  polish:{t:"Polish",d:"Paste any draft and make it better.",f:[["text","Your draft","","ta"],["goal","Goal","Clearer","sel:Clearer|Shorter|More confident|Friendlier|More professional"]],p:function(v){ return "Rewrite this text to be "+v.goal.toLowerCase()+". Keep my meaning and voice. Return only the rewrite.\n\n"+v.text; },need:"text"},
+  social:{t:"Social Media",d:"Posts, hooks and calendars in your voice.",f:[["pl","Platform","Instagram","sel:Instagram|TikTok|LinkedIn|Facebook|X"],["tp","Topic or offer",""],["kd","Output","Caption and hashtags","sel:Caption and hashtags|Video ideas|7-day content calendar|Promotional post|Marketing hooks"]],p:function(v){ return "Create: "+v.kd+" for "+v.pl+" about "+(v.tp||"my services")+". Make it specific to my skill and audience."; }},
+  finder:{t:"Client Finder",d:"Who to target and how to reach them. You send every message yourself.",f:[["ni","Niche or focus (optional)",""]],p:function(v){ return "Give me target client profiles, where to find them online, a 3-step outreach plan, one intro message and one follow-up for day 3."+(v.ni?" Focus: "+v.ni+".":"")+" Use placeholders like [Name]. Do not invent real people or contact details."; }}
+};
+function tool(k){
+  var t=T[k]; if(!t) return "";
+  cur=k; var o=out[k];
+  return head(t.t,t.d)+
+    '<div class="card">'+t.f.map(function(f){ return fld("t_"+f[0],f[1],F["t_"+f[0]]!=null?F["t_"+f[0]]:f[2],f[3]); }).join("")+
+    '<button class="btn" data-a="run" data-v="'+k+'"'+(busy===k?" disabled":"")+'>'+(busy===k?"Writing…":"Generate with AI")+'</button></div>'+
+    (o!=null?'<div class="card"><textarea id="out" style="min-height:260px" placeholder="Output appears here…">'+esc(o)+'</textarea>'+
+      '<div class="row"><button class="btn s" data-a="copy">Copy</button>'+
+      '<button class="btn s" data-a="save" data-v="'+k+'">Save</button></div></div>':"")+
+    (D.saved.some(function(x){ return x.k===k; })?'<div class="card"><b>Saved</b>'+D.saved.map(function(x,i){
+      return x.k===k?'<p style="font-size:14px">'+esc(x.d)+': '+esc(x.s.slice(0,100))+'… '+
+        '<button class="btn s sm" data-a="open" data-v="'+i+'">Open</button> '+
+        '<button class="btn s sm" data-a="sdel" data-v="'+i+'">Delete</button></p>':"";
+    }).join("")+'</div>':"");
+}
+
+/* ---------- coach ---------- */
+function coach(){
+  var qs=["How do I get more clients?","How can I stand out from other freelancers?","What should I post today?","How can I improve my portfolio?"];
+  return head("Business Coach","Ask anything. Answers use your profile.")+
+    '<div class="card"><div class="chat" id="chat">'+D.chat.map(function(m){ return '<div class="m '+m[0]+'">'+esc(m[1])+'</div>'; }).join("")+'</div>'+
+    '<div class="row" style="margin-bottom:8px">'+qs.map(function(q){ return '<button class="btn s sm" data-a="ask" data-v="'+esc(q)+'">'+esc(q)+'</button>'; }).join("")+'</div>'+
+    '<input id="q" placeholder="Ask your coach">'+
+    '<div class="row"><button class="btn" data-a="ask"'+(busy==="coach"?" disabled":"")+'>Send</button>'+
+    '<button class="btn s" data-a="cclr">Clear chat</button></div></div>';
+}
+
+/* ---------- settings ---------- */
+function setg(){
+  return head("Settings","Make it yours.")+
+    '<div class="card">'+fld("s_n","Your name",D.name)+
+    '<label>Accent colour</label><div class="row" style="margin:6px 0 14px">'+
+    SW.map(function(c){ return '<button class="sw'+(c===D.accent?" on":"")+'" style="background:'+c+'" data-a="acc" data-v="'+c+'" aria-label="Accent '+c+'"></button>'; }).join("")+'</div>'+
+    '<div class="row"><button class="btn" data-a="sname">Save name</button>'+
+    '<button class="btn s" data-a="thm">Light / dark</button></div></div>'+
+    '<div class="card"><h3 style="margin-top:0">Change password</h3>'+
+    pwField("pwN1","New password (min 8 characters)","At least 8 characters")+
+    meterField("pwN1")+
+    pwField("pwN2","Repeat new password","Type it again")+
+    '<button class="btn s" data-a="spass">Update password</button></div>'+
+    '<div class="card"><div class="row"><button class="btn s" data-a="exp">Export my data</button>'+
+    '<button class="btn danger" data-a="wipe">'+(arm?"Tap again to erase everything":"Erase all data")+'</button></div></div>';
+}
+var SW=["#2563eb","#7c3aed","#0891b2","#16a34a","#ea580c","#db2777"];
+
+/* ---------- helpers ---------- */
+function head(t,d){ return '<h2>'+t+'</h2><p class="mu">'+d+'</p>'; }
+function fld(id,l,v,t){
+  if(t==="ta") return '<label for="'+id+'">'+l+'</label><textarea id="'+id+'">'+esc(v)+'</textarea>';
+  if(t&&t.indexOf("sel:")===0) return '<label for="'+id+'">'+l+'</label><select id="'+id+'">'+t.slice(4).split("|").map(function(o){ return '<option'+(o===v?" selected":"")+'>'+esc(o)+'</option>'; }).join("")+'</select>';
+  return '<label for="'+id+'">'+l+'</label><input id="'+id+'" value="'+esc(v)+'">';
+}
+function updateMeters(){
+  ["pw1","pwN1"].forEach(function(id){
+    var el=$(id), m=$(id+"_m"), h=$(id+"_h");
+    if(!el||!m) return;
+    var s=el.value, n=pwStrength(s);
+    var bar=m.querySelector("i"), col=["#dc2626","#ea580c","#eab308","#16a34a"][Math.max(0,n-1)]||"#ddd";
+    bar.style.width=(n/4*100)+"%"; bar.style.background=col;
+    if(h) h.textContent = !s ? "Use letters, numbers and a symbol for a stronger password." :
+      ["Very weak","Weak","Okay","Good","Strong"][n]+" password.";
+  });
+  var a=$("pw1"), b=$("pw2"), h2=$("pw2_h");
+  if(a&&b&&h2) h2.textContent = (b.value && a.value!==b.value) ? "Passwords do not match." : "";
+}
+
+/* ---------- save helper ---------- */
+function save(k){ D.saved.unshift({k:k,d:new Date().toLocaleDateString(),s:out[k]||""}); sv(); }
+
+/* ---------- actions ---------- */
+var A={
+  go:function(v){ V=v; arm=0; if(v==="site") sTab="build"; render(); window.scrollTo(0,0); },
+  lock:function(){ ok=false; V="home"; render(); },
+  pwtoggle:function(id){ var e=$(id); if(!e) return; e.type=e.type==="password"?"text":"password"; },
+  async signup(){
+    var n=$("an").value.trim(), p=$("pw1").value, p2=$("pw2").value;
+    if(!n) return toast("Enter your name");
+    if(p.length<8) return toast("Password must be at least 8 characters");
+    if(p!==p2) return toast("Passwords do not match");
+    D.name=n; D.salt=newSalt(); D.hash=await hashPw(p,D.salt); sv();
+    ok=true; render();
+  },
+  async unlock(){
+    var p=$("pwU").value;
+    if(!p) return toast("Enter your password");
+    var h=await hashPw(p,D.salt);
+    if(h!==D.hash){ $("pwU").value=""; $("pwU").focus(); return toast("Wrong password"); }
+    ok=true; render();
+  },
+  reset:function(){
+    if(!arm){ arm=1; render(); setTimeout(function(){ arm=0; if(!ok) render(); },5000); return; }
+    try{ localStorage.removeItem(K); }catch(e){}
+    location.reload();
+  },
+  wipe:function(){ A.reset(); },
+  async focus(){
+    busy="focus"; render();
+    try{ var t=await ai("Give me three small, specific actions for today to win and serve clients. One short line each, numbered."); D.focus={d:new Date().toDateString(),t:t}; sv(); }
+    catch(e){ aiErr(e); }
+    busy=""; render();
+  },
+  psave:function(){ readP(); toast("Saved"); },
+  async pgen(){
+    readP(); var p=D.profile;
+    if(!p.skill) return toast("Add your skill first");
+    busy="pgen"; render();
+    try{
+      var r=await aiJson("Write my freelance profile. Return JSON with string keys headline (under 12 words), intro (2 sentences), bio (about 90 words, third person), services (one service per line, each with a short description).");
+      ["headline","intro","bio","services"].forEach(function(k){ p[k]=String(r[k]||""); });
+      sv();
+    }catch(e){ aiErr(e); }
+    busy=""; render();
+  },
+  async pimp(){
+    var d=$("o_d").value.trim();
+    F.o_t=$("o_t").value; F.o_c=$("o_c").value; F.o_r=$("o_r").value;
+    if(!d) return toast("Describe the project first");
+    busy="pimp"; render();
+    try{ F.o_d=await ai("Rewrite this portfolio project description as problem, action and result in under 70 words. Use only facts given. Title: "+F.o_t+". Result: "+F.o_r+".\n\n"+d); }
+    catch(e){ F.o_d=d; aiErr(e); }
+    busy=""; render();
+  },
+  padd:function(){
+    var t=$("o_t").value.trim();
+    if(!t) return toast("Add a title");
+    D.projects.push({t:t,c:$("o_c").value.trim(),d:$("o_d").value.trim(),r:$("o_r").value.trim()});
+    F.o_t=F.o_c=F.o_d=F.o_r=""; sv(); render();
+  },
+  pdel:function(i){ D.projects.splice(+i,1); sv(); render(); },
+  sup:function(i){
+    i=+i; var o=D.site.order;
+    if(i>0){ o.splice(i-1,0,o.splice(i,1)[0]); sv(); render(); }
+  },
+  sdn:function(i){
+    i=+i; var o=D.site.order;
+    if(i<o.length-1){ o.splice(i+1,0,o.splice(i,1)[0]); sv(); render(); }
+  },
+  stg:function(k){
+    var o=D.site.off, i=o.indexOf(k);
+    if(i<0) o.push(k); else o.splice(i,1);
+    sv(); render();
+  },
+  stab:function(v){ sTab=v; render(); },
+  wsacc:function(c){ D.site.accent=c||""; sv(); render(); },
+  wphotoclr:function(){ D.site.photo=""; D.site.showPhoto=false; sv(); render(); },
+  pw:function(w){ var f=$("pvw"); if(f) f.style.width=w+"px"; },
+  wdl:function(){ dl("website.html",siteHTML()); },
+  async wcopy(){
+    try{ await navigator.clipboard.writeText(siteHTML()); toast("HTML copied"); }
+    catch(e){ toast("Copy failed — use Download instead"); }
+  },
+  wopen:function(){
+    try{
+      var w=window.open("","_blank");
+      if(w){ w.document.open(); w.document.write(siteHTML()); w.document.close(); }
+      else toast("Popup blocked. Use Download instead.");
+    }catch(e){ toast("Could not open preview tab."); }
+  },
+  async run(k){
+    var t=T[k], v={};
+    t.f.forEach(function(f){ v[f[0]]=F["t_"+f[0]]=$("t_"+f[0]).value.trim(); });
+    if(t.need&&!v[t.need]) return toast("Please fill in the main field");
+    busy=k; out[k]=""; render();
+    try{
+      await ai(t.p(v),function(x){ out[k]=x; var o=$("out"); if(o) o.value=x; });
+    }catch(e){ aiErr(e); if(!out[k]) delete out[k]; }
+    busy=""; render();
+  },
+  async copy(){ try{ await navigator.clipboard.writeText($("out").value); toast("Copied"); }catch(e){ $("out").select(); toast("Select and copy"); } },
+  save:function(k){ save(k); toast("Saved"); render(); },
+  open:function(i){ var x=D.saved[+i]; out[x.k]=x.s; render(); },
+  sdel:function(i){ D.saved.splice(+i,1); sv(); render(); },
+  async ask(q){
+    q=q||$("q").value.trim(); if(!q) return;
+    D.chat.push(["u",q],["a",""]); D.chat=D.chat.slice(-20);
+    busy="coach"; render();
+    var c=$("chat"); if(c) c.scrollTop=c.scrollHeight;
+    var h=D.chat.slice(0,-2).slice(-8).map(function(m){ return (m[0]==="u"?"Me: ":"Coach: ")+m[1]; }).join("\n");
+    try{
+      await ai("You are my business coach. Answer in under 120 words, concrete and encouraging.\n"+(h?"Earlier:\n"+h+"\n":"")+"My question: "+q,function(x){
+        D.chat[D.chat.length-1][1]=x;
+        var m=document.querySelectorAll(".m.a");
+        if(m.length) m[m.length-1].textContent=x;
+        if(c) c.scrollTop=c.scrollHeight;
+      });
+    }catch(e){ aiErr(e); D.chat.pop(); }
+    busy=""; sv(); render();
+    var c2=$("chat"); if(c2) c2.scrollTop=c2.scrollHeight;
+  },
+  cclr:function(){ D.chat=[]; sv(); render(); },
+  acc:function(c){ D.accent=c; sv(); render(); },
+  thm:function(){
+    var dk=document.documentElement.dataset.theme==="dark"||(!D.theme&&matchMedia("(prefers-color-scheme:dark)").matches);
+    D.theme=dk?"light":"dark"; sv(); render();
+  },
+  sname:function(){ var n=$("s_n").value.trim(); if(n){ D.name=n; sv(); toast("Saved"); } },
+  async spass(){
+    var p=$("pwN1").value, p2=$("pwN2").value;
+    if(p.length<8) return toast("Password must be at least 8 characters");
+    if(p!==p2) return toast("Passwords do not match");
+    D.salt=newSalt(); D.hash=await hashPw(p,D.salt); sv();
+    toast("Password updated");
+    render();
+  },
+  exp:function(){ var x=JSON.parse(JSON.stringify(D)); delete x.hash; delete x.salt; dl("skillforge-data.json",JSON.stringify(x,null,1)); }
+};
+
+/* ---------- events ---------- */
+document.addEventListener("click",function(e){
+  var b=e.target.closest("[data-a]");
+  if(b&&A[b.dataset.a]) A[b.dataset.a](b.dataset.v);
+});
+document.addEventListener("input",function(e){
+  var t=e.target;
+  if(t.id==="pw1"||t.id==="pw2"||t.id==="pwN1"||t.id==="pwN2"){ updateMeters(); return; }
+  var i=t.id||"";
+  if(i==="out"){ out[cur]=t.value; }
+  else if(i.indexOf("t_")===0||i.indexOf("o_")===0) F[i]=t.value;
+});
+document.addEventListener("change",function(e){
+  if(e.target.id==="w_f"){ D.site.font=e.target.value; sv(); var f=$("pvw"); if(f) f.srcdoc=siteHTML(); }
+  if(e.target.id==="w_photo"){
+    var file=e.target.files&&e.target.files[0]; if(!file) return;
+    if(file.size>250000) return toast("Image too large — please use under 250KB.");
+    var r=new FileReader();
+    r.onload=function(){ D.site.photo=r.result; D.site.showPhoto=true; sv(); render(); };
+    r.readAsDataURL(file);
+  }
+});
+document.addEventListener("keydown",function(e){
+  var t=e.target;
+  if(e.key==="Enter"&&!ok&&t.id==="pwU"){ A.unlock(); }
+  else if(e.key==="Enter"&&!ok&&(t.id==="pw2"||t.id==="an")){ A.signup(); }
+  else if(e.key==="Enter"&&t.id==="q"){ A.ask(); }
+});
+
+render();
+</script></body></html>
