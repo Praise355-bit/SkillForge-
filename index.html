@@ -150,11 +150,13 @@ function ctx(){
   if(D.projects.length) l.push("Recent projects: "+D.projects.slice(-3).map(function(x){return x.t;}).join("; ")+".");
   return l.join(" ");
 }
-function aiErr(e){ toast(e&&e.code==="rate_limited"?"Too many requests. Wait a moment and retry.":"The AI could not respond. Check your API key setup and try again."); }
+function aiErr(e){ var m=(e&&e.message)||"unknown error"; toast(e&&e.code==="rate_limited"?"Too many requests. Wait a moment and retry.":"AI error: "+m); }
 async function ai(p,cb){
-  var r=await fetch("/api/ai",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({system:ctx(),prompt:p})});
+  var r;
+  try{ r=await fetch("/api/ai",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({system:ctx(),prompt:p})}); }
+  catch(e){ throw {code:"net",message:"Could not reach /api/ai. Is it deployed?"}; }
   var j=await r.json().catch(function(){return {};});
-  if(!r.ok) throw {code:r.status===429?"rate_limited":"fail",message:j.error};
+  if(!r.ok) throw {code:r.status===429?"rate_limited":"fail",message:j.error||(r.status===404?"/api/ai not found (HTTP 404). Check the api folder.":"HTTP "+r.status)};
   D.uses++; sv(); if(cb) cb(j.text); return j.text;
 }
 async function aiJson(p){
