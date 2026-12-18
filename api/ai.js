@@ -9,9 +9,9 @@ module.exports = async function handler(req, res) {
     return res.status(405).json({ error: "Method not allowed" });
   }
 
-  const key = process.env.OPENAI_API_KEY;
+  const key = process.env.OPENAI_API_KEYS;
   if (!key) {
-    return res.status(500).json({ error: "OPENAI_API_KEY is not set on the server." });
+    return res.status(500).json({ error: "OPENAI_API_KEYS is not set on the server." });
   }
 
   // Vercel parses JSON bodies automatically, but be safe if it arrives as a string.
