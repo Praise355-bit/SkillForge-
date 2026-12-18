@@ -60,13 +60,11 @@ body{background:radial-gradient(900px 520px at 90% -12%,color-mix(in srgb,var(--
 h1,h2,h3{font-weight:700}
 h2{font-size:24px}
 .hero{padding:28px 26px;border-radius:30px;margin-bottom:16px;background:linear-gradient(135deg,color-mix(in srgb,var(--pr) 18%,var(--card)),color-mix(in srgb,#7c3aed 10%,var(--card)));border:1px solid color-mix(in srgb,var(--bd) 55%,transparent);animation:in .5s ease both}
-/* Password field */
-.pw-wrap{position:relative;margin:4px 0 12px}
-.pw-wrap input{margin:0;padding-right:46px}
-.pw-toggle{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:transparent;border:0;cursor:pointer;color:var(--mu);padding:8px;border-radius:10px;line-height:1;font-size:16px}
-.pw-toggle:hover{color:var(--pr)}
-.pw-meter{height:6px;border-radius:9px;background:var(--bd);overflow:hidden;margin:-6px 0 12px}
-.pw-meter i{display:block;height:100%;width:0;border-radius:9px;transition:width .3s ease,background .3s ease}
+/* PIN entry */
+.pin-row{display:flex;gap:10px;justify-content:center;margin:4px 0 14px}
+.pin-box{width:58px;height:66px;padding:0;margin:0;text-align:center;font:800 26px/1 Sora,system-ui,sans-serif;border-radius:18px;border:1px solid color-mix(in srgb,var(--bd) 70%,transparent);background:color-mix(in srgb,var(--bg) 70%,var(--card));color:var(--tx);letter-spacing:0;transition:border-color .2s,box-shadow .2s,transform .15s}
+.pin-box:focus{border-color:var(--pr);box-shadow:0 0 0 3px color-mix(in srgb,var(--pr) 20%,transparent);transform:translateY(-2px)}
+@media(max-width:420px){.pin-box{width:50px;height:58px;font-size:22px}}
 .hint{font-size:12px;color:var(--mu);margin:-6px 0 12px}
 /* Section builder */
 .sec-list{list-style:none;padding:0;margin:8px 0 0;display:flex;flex-direction:column;gap:8px}
@@ -106,7 +104,7 @@ var D={
     photo:"" /* dataURL */
   }
 };
-var F={}, out={}, V="home", ok=false, busy="", arm=0, cur="";
+var F={}, out={}, V="home", ok=false, busy="", arm=0, cur="", submitting=false;
 
 /* ---------- storage ---------- */
 function sv(){ try{ localStorage.setItem(K, JSON.stringify(D)); }catch(e){ toast("Storage is full. Export your data from Settings."); } }
@@ -120,16 +118,7 @@ function toast(m){ var t=$("t"); t.textContent=m; t.style.display="block"; clear
 function skin(){ var r=document.documentElement; r.style.setProperty("--pr",D.accent); if(D.theme) r.dataset.theme=D.theme; }
 function first(){ return (D.name||"there").split(" ")[0]; }
 
-/* ---------- auth (string password) ---------- */
-function pwStrength(s){
-  var n=0;
-  if(s.length>=8) n++;
-  if(s.length>=12) n++;
-  if(/[A-Z]/.test(s)&&/[a-z]/.test(s)) n++;
-  if(/\d/.test(s)) n++;
-  if(/[^A-Za-z0-9]/.test(s)) n++;
-  return Math.min(n,4);
-}
+/* ---------- auth (4-digit PIN) ---------- */
 async function hashPw(pw,salt){
   try{
     var b=await crypto.subtle.digest("SHA-256", new TextEncoder().encode(salt+":"+pw));
@@ -142,6 +131,63 @@ async function hashPw(pw,salt){
   }
 }
 function newSalt(){ return (Math.random().toString(36).slice(2)+Date.now().toString(36)); }
+
+/* ---------- PIN field helpers ---------- */
+function pinField(prefix,label){
+  var boxes="";
+  for(var i=0;i<4;i++){
+    boxes+='<input class="pin-box" id="'+prefix+i+'" data-pin="'+prefix+'" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" aria-label="'+esc(label)+' digit '+(i+1)+'">';
+  }
+  return '<label>'+esc(label)+'</label><div class="pin-row">'+boxes+'</div>';
+}
+function getPin(prefix){
+  var s="";
+  for(var i=0;i<4;i++){ var e=$(prefix+i); if(e) s+=e.value; }
+  return s;
+}
+function clearPin(prefix){
+  for(var i=0;i<4;i++){ var e=$(prefix+i); if(e) e.value=""; }
+}
+function focusPin(prefix,idx){ var e=$(prefix+(idx||0)); if(e) e.focus(); }
+function pinFilled(prefix){ return getPin(prefix).length===4; }
+function maybeAutoSubmit(prefix){
+  if(prefix!=="pwU"||submitting) return;
+  submitting=true;
+  setTimeout(function(){ submitting=false; if(!ok) A.unlock(); },110);
+}
+function onPinInput(e){
+  var t=e.target;
+  if(!t.classList||!t.classList.contains("pin-box")) return;
+  var prefix=t.dataset.pin, idx=+t.id.slice(prefix.length);
+  var digits=t.value.replace(/\D/g,"");
+  if(digits.length>1){
+    /* pasted or autofilled: spread across the four boxes */
+    for(var i=0;i<4;i++){ var el=$(prefix+i); if(el) el.value=digits[i]||""; }
+    focusPin(prefix,Math.min(digits.length,4)-1===3?3:digits.length);
+    if(pinFilled(prefix)) maybeAutoSubmit(prefix);
+    return;
+  }
+  t.value=digits;
+  if(digits && idx<3) focusPin(prefix,idx+1);
+  if(pinFilled(prefix)) maybeAutoSubmit(prefix);
+}
+function onPinKey(e){
+  var t=e.target;
+  if(!t.classList||!t.classList.contains("pin-box")) return;
+  var prefix=t.dataset.pin, idx=+t.id.slice(prefix.length);
+  if(e.key==="Backspace"){
+    if(t.value){ t.value=""; e.preventDefault(); }
+    else if(idx>0){ var p=$(prefix+(idx-1)); if(p){ p.value=""; p.focus(); } e.preventDefault(); }
+    else e.preventDefault();
+  } else if(e.key==="ArrowLeft" && idx>0){ e.preventDefault(); focusPin(prefix,idx-1); }
+  else if(e.key==="ArrowRight" && idx<3){ e.preventDefault(); focusPin(prefix,idx+1); }
+  else if(e.key==="Enter"){
+    e.preventDefault();
+    if(prefix==="pwU") A.unlock();
+    else if(prefix==="pw1") A.signup();
+    else if(prefix==="pwN2") A.spass();
+  }
+}
 
 /* ---------- AI ---------- */
 function ctx(){
@@ -165,28 +211,15 @@ async function aiJson(p){
 }
 function dl(n,t){ var a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([t])); a.download=n; a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); },1000); }
 
-/* ---------- password field helpers ---------- */
-function pwField(id,label,placeholder){
-  return '<label for="'+id+'">'+label+'</label>'+
-    '<div class="pw-wrap"><input id="'+id+'" type="password" autocomplete="new-password" placeholder="'+esc(placeholder||"")+'">'+
-    '<button type="button" class="pw-toggle" data-a="pwtoggle" data-v="'+id+'" aria-label="Show password">👁</button></div>';
-}
-function meterField(id){
-  return '<div class="pw-meter" id="'+id+'_m"><i></i></div>';
-}
-
 /* ---------- auth views ---------- */
 function signupV(){
   return '<div class="auth"><div class="logo">Skill<b>Forge</b> AI</div><div class="card">'+
     '<h2>Create your space</h2>'+
-    '<p class="mu" style="font-size:14px">Your data stays in this browser. You will enter your password every time you come back.</p>'+
+    '<p class="mu" style="font-size:14px">Your data stays in this browser. You will enter your 4-digit PIN every time you come back.</p>'+
     '<div style="text-align:left">'+
     '<label for="an">Your name</label><input id="an" autocomplete="name" placeholder="e.g. Ada Lovelace">'+
-    pwField("pw1","Choose a password (min 8 characters)","At least 8 characters")+
-    meterField("pw1")+
-    '<div class="hint" id="pw1_h">Use letters, numbers and a symbol for a stronger password.</div>'+
-    pwField("pw2","Repeat password","Type it again")+
-    '<div class="hint" id="pw2_h"></div>'+
+    pinField("pw1","Choose a 4-digit PIN")+
+    '<div class="hint">Numbers only (0–9). You will need this PIN to unlock the app.</div>'+
     '</div>'+
     '<button class="btn" style="width:100%" data-a="signup">Create and enter</button>'+
     '</div></div>';
@@ -194,13 +227,13 @@ function signupV(){
 function unlockV(){
   return '<div class="auth"><div class="logo">Skill<b>Forge</b> AI</div><div class="card">'+
     '<h2>Welcome back, '+esc(first())+'</h2>'+
-    '<p class="mu" style="font-size:14px">Enter your password to unlock your workspace.</p>'+
+    '<p class="mu" style="font-size:14px">Enter your 4-digit PIN to unlock your workspace.</p>'+
     '<div style="text-align:left">'+
-    pwField("pwU","Password","Your password")+
+    pinField("pwU","PIN")+
     '</div>'+
     '<button class="btn" style="width:100%" data-a="unlock">Unlock</button>'+
     '<p class="mu" style="margin-top:14px;font-size:13px">Forgot it? Resetting erases everything saved here.</p>'+
-    '<button class="btn s" data-a="reset">'+(arm?"Tap again to erase everything":"Forgot password")+'</button>'+
+    '<button class="btn s" data-a="reset">'+(arm?"Tap again to erase everything":"Forgot PIN")+'</button>'+
     '</div></div>';
 }
 
@@ -210,9 +243,8 @@ function render(){
   var a=$("app"); skin();
   if(!ok){
     a.innerHTML = D.hash ? unlockV() : signupV();
-    var f0=document.querySelector(D.hash?"#pwU":"#an");
+    var f0=document.querySelector(D.hash?"#pwU0":"#an");
     if(f0) f0.focus();
-    updateMeters();
     return;
   }
   a.innerHTML =
@@ -433,11 +465,10 @@ function setg(){
     SW.map(function(c){ return '<button class="sw'+(c===D.accent?" on":"")+'" style="background:'+c+'" data-a="acc" data-v="'+c+'" aria-label="Accent '+c+'"></button>'; }).join("")+'</div>'+
     '<div class="row"><button class="btn" data-a="sname">Save name</button>'+
     '<button class="btn s" data-a="thm">Light / dark</button></div></div>'+
-    '<div class="card"><h3 style="margin-top:0">Change password</h3>'+
-    pwField("pwN1","New password (min 8 characters)","At least 8 characters")+
-    meterField("pwN1")+
-    pwField("pwN2","Repeat new password","Type it again")+
-    '<button class="btn s" data-a="spass">Update password</button></div>'+
+    '<div class="card"><h3 style="margin-top:0">Change PIN</h3>'+
+    pinField("pwN1","New 4-digit PIN")+
+    pinField("pwN2","Repeat new PIN")+
+    '<button class="btn s" data-a="spass">Update PIN</button></div>'+
     '<div class="card"><div class="row"><button class="btn s" data-a="exp">Export my data</button>'+
     '<button class="btn danger" data-a="wipe">'+(arm?"Tap again to erase everything":"Erase all data")+'</button></div></div>';
 }
@@ -450,19 +481,6 @@ function fld(id,l,v,t){
   if(t&&t.indexOf("sel:")===0) return '<label for="'+id+'">'+l+'</label><select id="'+id+'">'+t.slice(4).split("|").map(function(o){ return '<option'+(o===v?" selected":"")+'>'+esc(o)+'</option>'; }).join("")+'</select>';
   return '<label for="'+id+'">'+l+'</label><input id="'+id+'" value="'+esc(v)+'">';
 }
-function updateMeters(){
-  ["pw1","pwN1"].forEach(function(id){
-    var el=$(id), m=$(id+"_m"), h=$(id+"_h");
-    if(!el||!m) return;
-    var s=el.value, n=pwStrength(s);
-    var bar=m.querySelector("i"), col=["#dc2626","#ea580c","#eab308","#16a34a"][Math.max(0,n-1)]||"#ddd";
-    bar.style.width=(n/4*100)+"%"; bar.style.background=col;
-    if(h) h.textContent = !s ? "Use letters, numbers and a symbol for a stronger password." :
-      ["Very weak","Weak","Okay","Good","Strong"][n]+" password.";
-  });
-  var a=$("pw1"), b=$("pw2"), h2=$("pw2_h");
-  if(a&&b&&h2) h2.textContent = (b.value && a.value!==b.value) ? "Passwords do not match." : "";
-}
 
 /* ---------- save helper ---------- */
 function save(k){ D.saved.unshift({k:k,d:new Date().toLocaleDateString(),s:out[k]||""}); sv(); }
@@ -471,20 +489,18 @@ function save(k){ D.saved.unshift({k:k,d:new Date().toLocaleDateString(),s:out[k
 var A={
   go:function(v){ V=v; arm=0; if(v==="site") sTab="build"; render(); window.scrollTo(0,0); },
   lock:function(){ ok=false; V="home"; render(); },
-  pwtoggle:function(id){ var e=$(id); if(!e) return; e.type=e.type==="password"?"text":"password"; },
   async signup(){
-    var n=$("an").value.trim(), p=$("pw1").value, p2=$("pw2").value;
+    var n=$("an").value.trim(), p=getPin("pw1");
     if(!n) return toast("Enter your name");
-    if(p.length<8) return toast("Password must be at least 8 characters");
-    if(p!==p2) return toast("Passwords do not match");
+    if(p.length!==4) return toast("Enter a 4-digit PIN");
     D.name=n; D.salt=newSalt(); D.hash=await hashPw(p,D.salt); sv();
     ok=true; render();
   },
   async unlock(){
-    var p=$("pwU").value;
-    if(!p) return toast("Enter your password");
+    var p=getPin("pwU");
+    if(p.length!==4) return toast("Enter your 4-digit PIN");
     var h=await hashPw(p,D.salt);
-    if(h!==D.hash){ $("pwU").value=""; $("pwU").focus(); return toast("Wrong password"); }
+    if(h!==D.hash){ clearPin("pwU"); focusPin("pwU",0); return toast("Wrong PIN"); }
     ok=true; render();
   },
   reset:function(){
@@ -595,11 +611,11 @@ var A={
   },
   sname:function(){ var n=$("s_n").value.trim(); if(n){ D.name=n; sv(); toast("Saved"); } },
   async spass(){
-    var p=$("pwN1").value, p2=$("pwN2").value;
-    if(p.length<8) return toast("Password must be at least 8 characters");
-    if(p!==p2) return toast("Passwords do not match");
+    var p=getPin("pwN1"), p2=getPin("pwN2");
+    if(p.length!==4) return toast("Enter a 4-digit PIN");
+    if(p!==p2) return toast("PINs do not match");
     D.salt=newSalt(); D.hash=await hashPw(p,D.salt); sv();
-    toast("Password updated");
+    toast("PIN updated");
     render();
   },
   exp:function(){ var x=JSON.parse(JSON.stringify(D)); delete x.hash; delete x.salt; dl("skillforge-data.json",JSON.stringify(x,null,1)); }
@@ -610,9 +626,13 @@ document.addEventListener("click",function(e){
   var b=e.target.closest("[data-a]");
   if(b&&A[b.dataset.a]) A[b.dataset.a](b.dataset.v);
 });
+document.addEventListener("focus",function(e){
+  var t=e.target;
+  if(t.classList&&t.classList.contains("pin-box")) setTimeout(function(){ try{ t.select(); }catch(err){} },0);
+},true);
 document.addEventListener("input",function(e){
   var t=e.target;
-  if(t.id==="pw1"||t.id==="pw2"||t.id==="pwN1"||t.id==="pwN2"){ updateMeters(); return; }
+  if(t.classList&&t.classList.contains("pin-box")){ onPinInput(e); return; }
   var i=t.id||"";
   if(i==="out"){ out[cur]=t.value; }
   else if(i.indexOf("t_")===0||i.indexOf("o_")===0) F[i]=t.value;
@@ -629,8 +649,8 @@ document.addEventListener("change",function(e){
 });
 document.addEventListener("keydown",function(e){
   var t=e.target;
-  if(e.key==="Enter"&&!ok&&t.id==="pwU"){ A.unlock(); }
-  else if(e.key==="Enter"&&!ok&&(t.id==="pw2"||t.id==="an")){ A.signup(); }
+  if(t.classList&&t.classList.contains("pin-box")){ onPinKey(e); return; }
+  if(e.key==="Enter"&&!ok&&t.id==="an"){ A.signup(); }
   else if(e.key==="Enter"&&t.id==="q"){ A.ask(); }
 });
 
